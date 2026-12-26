@@ -32,8 +32,9 @@ lake env lean Check.lean
 
 * `Erdos343.erdos_343` gives the all-positive-$N$ statement with a sequence-dependent coefficient.
 * `Erdos343.erdos_343_eventually` permits the inequality to start at any finite threshold.
+* `Erdos343.folkman_linear` gives the historical formulation directly. With indices starting at zero, any real $M>0$ and an eventual bound $A(i)\le M(i+1)$ suffice. The sequence need not be sorted.
 
-The check file tests both conclusions with explicit sums over finite sets of indices. Each theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
+The check file tests all three formulations with explicit sums over finite sets of indices. Each theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
 | Step | Source |
 | --- | --- |

@@ -18,5 +18,11 @@ example (A : ℕ → ℕ) (pos : ∀ i, 0 < A i)
     ∃ a d : ℕ, 0 < d ∧ ∀ k : ℕ, ∃ s : Finset ℕ, ∑ i ∈ s, A i = a + k * d :=
   Erdos343.erdos_343_eventually A pos c hc count
 
+example (A : ℕ → ℕ) (pos : ∀ i, 0 < A i)
+    (M : ℝ) (hM : 0 < M) (growth : ∀ i : ℕ, (A i : ℝ) ≤ M * ((i : ℝ) + 1)) :
+    ∃ a d : ℕ, 0 < d ∧ ∀ k : ℕ, ∃ s : Finset ℕ, ∑ i ∈ s, A i = a + k * d :=
+  Erdos343.folkman_linear A pos M hM ⟨0, fun i _ => growth i⟩
+
+#print axioms Erdos343.folkman_linear
 #print axioms Erdos343.erdos_343
 #print axioms Erdos343.erdos_343_eventually

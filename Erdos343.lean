@@ -48,4 +48,32 @@ theorem erdos_343 : ∀ A : ℕ → ℕ, (∀ i, 0 < A i) →
   rintro A pos ⟨c, hc, count⟩
   exact erdos_343_eventually A pos c hc ⟨1, count⟩
 
+/-- Folkman's linear-growth formulation with zero-based indices.
+The bound need only hold eventually, and the terms need not be sorted. -/
+theorem folkman_linear (A : ℕ → ℕ) (pos : ∀ i, 0 < A i)
+    (M : ℝ) (hM : 0 < M)
+    (growth : ∃ i₀ : ℕ, ∀ i ≥ i₀, (A i : ℝ) ≤ M * ((i : ℝ) + 1)) :
+    IsSubcomplete A := by
+  obtain ⟨i₀, h⟩ := growth
+  obtain ⟨K, hK⟩ := exists_nat_gt M
+  have hk : 0 < K := by exact_mod_cast hM.trans hK
+  apply SmallDensity.progression_of_dense A (2 * K) (by omega) pos
+  refine ⟨(2 * i₀ + 1) * K, fun N hN => ?_⟩
+  let t := N / K
+  have ht : 2 * i₀ + 1 ≤ t := (Nat.le_div_iff_mul_le hk).mpr hN
+  have up : N < (t + 1) * K := by
+    by_contra! h'
+    have : t + 1 ≤ t := (Nat.le_div_iff_mul_le hk).mpr h'
+    omega
+  refine ⟨Finset.range t \ Finset.range i₀, fun _ _ => Set.mem_univ _, ?_, ?_⟩
+  · rw [Finset.card_sdiff_of_subset (Finset.range_mono (by omega : i₀ ≤ t)),
+        Finset.card_range, Finset.card_range, Nat.mul_comm 2, Nat.mul_assoc]
+    rw [Nat.mul_comm (t + 1)] at up
+    exact up.le.trans (Nat.mul_le_mul_left K (by omega))
+  · intro i hi
+    simp only [Finset.mem_sdiff, Finset.mem_range, not_lt] at hi
+    have bound := (h i hi.2).trans (mul_le_mul_of_nonneg_right hK.le (by positivity))
+    have intBound : A i ≤ K * (i + 1) := by exact_mod_cast bound
+    exact intBound.trans ((Nat.mul_le_mul_left K hi.1).trans (Nat.mul_div_le N K))
+
 end Erdos343
