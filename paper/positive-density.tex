@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FS}{\mathrm{FS}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\run}[3]{#1+#2[0,#3]_{\Z}}
+\newcommand{\er}{Erd\H{o}s}
+\newcommand{\occ}[2]{\#\{i\in #1:f(i)\le #2\}}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\title{\vspace{-1.5em}Subcompleteness of multisets of\\positive lower linear density}
+\author{\texttt{peilinliu66-dev}}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an infinite sequence of positive integers, suppose that at least $cN$ terms are at most $N$ for all sufficiently large $N$, where $c>0$ is arbitrary. We prove that the finite subsequence sums contain an infinite arithmetic progression. Repetitions count with multiplicity. We use the finite block argument of \texttt{lluiseriksson} to obtain a progression whose length is proportional to the scale. We then remove bounded differences from a dense subfamily under the assumption of a counterexample. This separation turns near multiples of the common difference into exact multiples and allows the progression to grow indefinitely.
+\end{abstract}
+
+\section{The density coefficient}
+
+Let $\N=\{0,1,\ldots\}$ and let $f:\N\to\Z_{>0}$. For a set $I$ of occurrence indices put
+\[
+ A_I(t)=\occ{I}{t},\qquad
+ \FS(I)=\left\{\sum_{i\in U}f(i): U\subseteq I,\ |U|<\infty\right\}.
+\]
+Allow infinite counts. An occurrence may be used once in each sum. We call $\run{b}{d}{L}=\{b+kd:0\le k\le L\}$ a segment of length $L$ and step $d\ge1$.
+
+\begin{theorem}\label{main}
+If $A_{\N}(t)\ge ct$ for all sufficiently large integers $t$ and some $c>0$, there are integers $b\ge0$ and $d\ge1$ with $b+d\N\subseteq\FS(\N)$.
+\end{theorem}
+
+The coefficient can depend on $f$. In particular, a sequence $a_1,a_2,\ldots$ with $a_j\le Mj$ has at least $\lfloor t/M\rfloor$ occurrences up to $t$, so the theorem answers the question of Folkman \cite[p.~655]{F} recorded in \cite[p.~54]{EG} and as \er{} Problem 343. It also applies after any finite deletion, by decreasing $c$.
+
+Szemer\'edi and Vu \cite[Theorem 6.3]{SV} obtain subcompleteness above an absolute linear threshold. Their statement chooses the threshold before the sequence. The Lean development \cite{L} gives the threshold $512$. We use its finite block lemma and its large-threshold conclusion. Our extension allows arbitrarily small positive coefficients. The distinction is also explicit in the two statements in \cite{FC}.
+
+\paragraph{Two elementary operations.}
+If $\FS(V)$ contains $\run{b}{d}{L}$ and a finite set $U$ disjoint from $V$ has sum $qd$ with $0\le q\le L$, then $\FS(V\cup U)$ contains $\run{b}{d}{L+q}$. Indeed, the integer intervals $[0,L]$ and $[q,L+q]$ overlap. We also use the \er--Ginzburg--Ziv theorem \cite{EGZ}. Among at least $2d-1$ occurrences, $d$ can be chosen with sum divisible by $d$. The quotient is their average.
+
+\paragraph{Why long finite progressions suffice here.}
+In general their steps and initial terms could both vary with the scale. The proof first finds a subfamily in which any two distinct sums are far apart. Starting from one segment in that subfamily, it becomes possible to extend it with the same start and step. We choose the separation only after fixing the density loss.
+
+\newpage
+\section{A finite segment at any positive density}
+
+We recall the finite input from \cite{L} with its proof.
+
+\begin{lemma}[{\texttt{lluiseriksson}, \texttt{finite\_block}}]\label{band}
+If $n\ge1$ and at least $256n$ occurrences have values in $[n,2n)$, their subset sums contain a segment of length $8n$ with step at most $2n$.
+\end{lemma}
+
+\begin{proof}
+Take exactly $256n$ occurrences. Let $x$ have largest multiplicity $M$. If $M\ge8n$, use its copies. Otherwise put
+\[
+ D=\lfloor M/16\rfloor,\qquad Q=\lfloor x/D\rfloor+1.
+\]
+Here $M\ge256$ by counting values, $1\le D\le n$, and $M<16(D+1)$. Distinct values remain distinct modulo $x$ since their differences have absolute value less than $n\le x$. Choose $D$ disjoint groups of $2Q$ occurrences, each group having distinct residues. Indeed,
+\[
+ (M+D)2Q\le66D(\lfloor x/D\rfloor+1)\le66(x+D)<256n,
+\]
+so at every stage at least $2QM$ occurrences remain.
+
+Write $B_1,\ldots,B_D\subseteq\Z/x\Z$ for the residue sets. We claim that their sumset contains an orbit $z+d\N$ modulo $x$ with $1\le d\le D$. If $A,B\subseteq\Z/x\Z$ are nonempty and their sumset contains no such orbit, then
+\[
+ |A+B|\ge |A|+|B|-Q.
+\]
+For $|B|\le Q$ this follows by translating $A$. Otherwise two representatives of $B$ in $[0,x)$ lie in one bin of width $D$. Write them as $u,u+d$ with $1\le d\le D$. Some $a\in A$ has $a+d\notin A$, since closure under $+d$ would give an orbit. For $e=a-u$ set
+\[
+ A'=A\cup(e+B),\qquad B'=B\cap(A-e).
+\]
+Then $u\in B'$, $u+d\notin B'$, $|A'|+|B'|=|A|+|B|$, and $A'+B'\subseteq A+B$. Induction on $|B|$ proves the inequality. Starting with $\{0\}$ and adding the groups gives size at least $1+DQ>x$ if no orbit occurs. An orbit at any stage survives subsequent additions up to translation.
+
+Choose $0\le z<x$. For each $0\le k\le8n$ a representative sum $y$ of $z+kd$ uses at most $D$ occurrences and satisfies $y\le2Dx$. Now $z+2Dx+kd-y$ is a nonnegative multiple of $x$ smaller than $(10D+1)x$. At least $M-D\ge15D$ copies of $x$ remain outside the representation of $y$. Adding the necessary copies gives the segment with initial term $z+2Dx$.
+\end{proof}
+
+\begin{lemma}\label{dense}
+For $T\ge1$, any list of at least $1024T$ integers in $[1,T]$ has a segment of length $T$ and step at most $2T$ among its subset sums. For an infinite list with $A_{\N}(t)\ge512t$ eventually, the subset sums contain an infinite progression.
+\end{lemma}
+
+\begin{proof}
+The infinite assertion and the following last-failure argument are from \cite{L}. Write $H(t)$ for the number of terms strictly below $t$. In the finite case take $n$ largest in $[1,T]$ with $H(n)<256n$. In the infinite case take the largest such integer without an upper bound, which exists since $H(t)\ge512(t-1)$ eventually. In both cases $1$ qualifies. We have $H(t)\ge256t$ for $n<t\le2T$ in the finite case, using the size assumption for $t>T$, and for all $t>n$ in the infinite case.
+
+There are at least $256n$ terms in $[n,2n)$. Use Lemma~\ref{band} on exactly $256n$ of them. We now have length $L=8n$, step $d\le2n$ and at most $32L$ indices in use. While $L<T$ in the finite case, or at every stage in the infinite case, at least
+\[
+ 256L-256n-32L\ge 2d
+\]
+unused terms lie in $[n,L)$. Choose $d$ of sum $qd$ by \er--Ginzburg--Ziv. Since $n\le q\le L$ and $d\le2q$, the length grows to $L+q$ and we use at most $32(L+q)$ indices. This preserves the start and step. Truncate at $T$ in the finite case.
+\end{proof}
+
+\newpage
+\begin{lemma}\label{small}
+Fix an integer $K\ge1$ and put $B=16384K^2$. If $N\ge1$, $|S|\ge N/K$ and $1\le f(i)\le N$ on a finite set $S$, then $\FS(S)$ contains a segment with $d\le N$ and $L\ge N/B$.
+\end{lemma}
+
+\begin{proof}
+Put $Q=4096K$. If $N<Q$, one term suffices. Otherwise let $T=\lfloor N/Q\rfloor\ge1$, so $QT\le N<2QT$. In each of the $2Q$ bins indexed by $\lfloor f(i)/T\rfloor$, repeatedly pair unequal values until no such pair remains. Each bin now contains copies of at most one unpaired value.
+
+If at least half the indices remain, one value occurs at least $|S|/(4Q)\ge N/B$ times, giving a segment. Otherwise the number of pairs is greater than $|S|/4\ge1024T$. Their positive differences lie in $[1,T]$. Lemma~\ref{dense} gives a segment of length $T$ and step at most $2T$ in the sums of these differences. Translate it by the sum of all the smaller members of the pairs. Selecting a difference amounts to switching that pair to its larger member. We obtain a segment in $\FS(S)$, with $2T\le N$ and $N<2QT\le BT$.
+\end{proof}
+
+\section{Eliminating bounded differences}
+
+\begin{lemma}\label{sep}
+Suppose the hypothesis of Theorem~\ref{main} holds, but $\FS(\N)$ contains no infinite arithmetic progression. There exists an integer $K\ge1$ such that for every integer $D\ge1$ one can find $I\subseteq\N$ with
+\[
+ A_I(t)\ge t/K \text{ eventually},\qquad
+ x,y\in\FS(I),\quad |x-y|\le D\ \Longrightarrow\ x=y .
+\]
+In particular, $K$ is independent of $D$.
+\end{lemma}
+
+\begin{proof}
+Every bounded interval contains only finitely many occurrences. Otherwise one value repeats infinitely often and its multiples give a progression. Order the occurrences by increasing value, breaking ties by index. Divide this ordering into its odd and even positions $J$ and $R$. Choose an integer $H\ge1$ such that each part has at least $t/H$ terms up to $t$ for all sufficiently large $t$.
+
+Fix $d\ge1$. Suppose that after every finite deletion from $J$ two subset sums still differ by $d$. For any $L_0$ choose $L_0$ such pairs of representations in succession, each time excluding every index used by earlier pairs. In each pair take either the larger sum or the smaller one. This gives a segment $\run{b}{d}{L_0}$ in $\FS(J)$. Overlap within a pair does not matter since only one of its two representations is used.
+
+Let $F$ be the finite set of indices in $R$ with value below $Hd$. Choose $L_0$ so large that $A_R(L)\ge L/H$ for $L\ge L_0$ and $L_0\ge H(|F|+2d)$. From now on keep this one segment. With $V$ the excluded indices of $R$, initially $F$, maintain
+\[
+ L\ge H(|V|+2d).
+\]
+At least $2d$ available terms of $R$ have values between $Hd$ and $L$. Select $d$ with sum $qd$ by \er--Ginzburg--Ziv. We have $Hd\le q\le L$. Add those indices to $V$ and extend the segment to length $L+q$. The inequality persists since $|V|$ increases by $d$. This yields an infinite progression of the same start and step, a contradiction.
+
+Thus a finite deletion from $J$ eliminates difference $d$. Take the union of these deletions for $1\le d\le D$. The remaining family $I$ satisfies the required separation and $A_I(t)\ge t/(2H)$ eventually. Take $K=2H$.
+\end{proof}
+
+\section{Turning a near multiple into an exact one}
+
+\begin{lemma}\label{prefix}
+Let $C,L,d$ be positive integers with $d>2C$. From $d$ positive integers at most $CL$ one can select a nonempty block of sum $s$ such that $|s-qd|<2C$ for some integer $0\le q\le L$.
+\end{lemma}
+
+\begin{proof}
+Use the first $m=\lfloor d/(2C)\rfloor+1$ terms in any order. Since $mC\le d/2+C<d$, their sum is at most $dL$. Write the $m+1$ prefix sums, including zero, as $a_jd+r_j$ with $0\le r_j<d$. Two residues have the same integer quotient upon division by $2C$ since there are at most $m$ possible quotients. For their indices $i<j$ the intervening sum works, with $q=a_j-a_i\in[0,L]$.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{main}]
+Assume there is no infinite progression. Choose $K$ from Lemma~\ref{sep}, and take $B$ from Lemma~\ref{small} for this $K$. Set
+\[
+ C=K(1025B+1),\qquad D=2C.
+\]
+Take $I$ supplied by Lemma~\ref{sep} for this $D$. By Lemma~\ref{dense} there are arbitrarily large $N$ with $A_{\N}(N)<512N$. Fix one with $N\ge1$ and $A_I(t)\ge t/K$ for all $t\ge N$.
+
+Use Lemma~\ref{small} on the occurrences of $I$ up to $N$. We get a segment $\run{b}{d}{L_0}$ with $d\le N$ and $N\le BL_0$. Since $L_0\ge1$, separation applied to its first two terms gives $d>2C$.
+
+We maintain a finite $V\subseteq I$ and a length $L\ge L_0$ satisfying
+\[
+ \run{b}{d}{L}\subseteq\FS(V),\qquad |V|\le512N+L.
+\]
+This holds initially with all the chosen occurrences. Since $CL\ge BL\ge N$, at least $(1025B+1)L$ terms of $I$ have value at most $CL$. Excluding $V$ and every occurrence of value at most $N$ leaves at least
+\[
+ (1025B+1)L-(512N+L)-512N
+ =1025BL-1024N\ge N\ge d
+\]
+terms. Lemma~\ref{prefix} gives a nonempty set $U$ of these fresh indices, of sum $s$ with $|s-qd|<2C$ and $0\le q\le L$. Both $b+s$ and $b+qd$ belong to $\FS(I)$. For the former, use a representation of $b$ in $V$ together with $U$. For the latter, use the existing segment. Separation now forces $s=qd$.
+
+Each term in $U$ exceeds $N\ge d$. Hence $1\le |U|\le q$. We may extend to length $L+q$ using $V\cup U$, and $|V\cup U|\le512N+L+q$. The length increases strictly while $b,d$ stay fixed. This contradicts the assumption and proves the theorem.
+\end{proof}
+
+\paragraph{Formalization.}
+The accompanying Lean 4 proof imports \texttt{Folkman.finite\_block} and \texttt{Folkman.linear\_threshold} from \cite{L}. The finite density reduction is in \texttt{Pair.lean} and \texttt{Seed.lean}. The separation argument is in \texttt{EGZ.lean} and \texttt{Split.lean}. The last extension uses \texttt{Block.lean}, \texttt{Extension.lean} and \texttt{Main.lean}. The real-coefficient statement is \texttt{Erdos343.erdos\_343\_eventually}. The proof and its formalization were developed with OpenAI Codex.
+
+\begin{thebibliography}{9}
+\bibitem{F}
+J. Folkman, \href{https://doi.org/10.4153/CJM-1966-065-2}{On the representation of integers as sums of distinct terms from a fixed sequence}, Canad. J. Math. \textbf{18} (1966), 643--655.
+\bibitem{EG}
+P. \er{} and R. L. Graham, \href{https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf}{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique \textbf{28} (1980).
+\bibitem{SV}
+E. Szemer\'edi and V. H. Vu, \href{https://doi.org/10.1090/S0894-0347-05-00502-3}{Long arithmetic progressions in sumsets: thresholds and bounds}, J. Amer. Math. Soc. \textbf{19} (2006), 119--169. See \href{https://arxiv.org/pdf/math/0507539v2}{the author manuscript}, \S6.
+\bibitem{L}
+\texttt{lluiseriksson}, \href{https://github.com/lluiseriksson/Folkman343/blob/5e6bdab11b0a4f1985cb92ed120b8ffbfbade4d4/Folkman.lean}{Folkman's conjecture on multisets}, Lean 4 source, \texttt{Folkman343} revision \texttt{5e6bdab}, December 2026.
+\bibitem{FC}
+The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/blob/acc092e7005ff06b1955a75e265a202147dbda03/FormalConjectures/ErdosProblems/343.lean}{\er{} Problem 343}, revision \texttt{acc092e}.
+\bibitem{EGZ}
+P. \er{}, A. Ginzburg and A. Ziv, Theorem in the additive number theory, Bull. Res. Council Israel, Sect. F \textbf{10} (1961), 41--43.
+\end{thebibliography}
+\end{document}
