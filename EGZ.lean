@@ -39,7 +39,7 @@ lemma low_cover (f : ℕ → ℕ) (pos : ∀ i, 0 < f i) (no : ¬ Progression f)
         zero_add, add_comm M]⟩
 
 /-- Taking the average of an EGZ block controls the shift in units of d. -/
-private lemma reserve_block (f : ℕ → ℕ) (d A L : ℕ) (T : Finset ℕ)
+lemma reserve_block (f : ℕ → ℕ) (d A L : ℕ) (T : Finset ℕ)
     (hd : 0 < d) (count : 2 * d ≤ T.card) (bounds : ∀ i ∈ T, A ≤ f i ∧ f i ≤ L) :
     ∃ U ⊆ T, U.card = d ∧ ∃ q : ℕ, A ≤ q ∧ q ≤ L ∧ ∑ i ∈ U, f i = d * q := by
   obtain ⟨U, hu, hc, hsum⟩ := ZMod.erdos_ginzburg_ziv
@@ -58,9 +58,9 @@ private lemma reserve_block (f : ℕ → ℕ) (d A L : ℕ) (T : Finset ℕ)
 
 /-- The two intervals of indices [0,L] and [q,L+q] cover [0,L+q]. -/
 lemma shift_segment {f : ℕ → ℕ} {V U : Finset ℕ} {b d L q : ℕ}
-    (seg : Folkman.Segment f V b d L) (fresh : Disjoint V U)
+    (seg : Segment f V b d L) (fresh : Disjoint V U)
     (sum : ∑ i ∈ U, f i = d * q) (hq : q ≤ L) :
-    Folkman.Segment f (V ∪ U) b d (L + q) := by
+    Segment f (V ∪ U) b d (L + q) := by
   intro k hk
   by_cases small : k ≤ L
   · obtain ⟨W, hW, hw⟩ := seg k small
@@ -75,7 +75,7 @@ lemma shift_segment {f : ℕ → ℕ} {V U : Finset ℕ} {b d L q : ℕ}
 of positive lower density suffice. Only one of these seeds is used. -/
 theorem fixed_step (f : ℕ → ℕ) (R : Set ℕ) (K d : ℕ) (hK : 0 < K)
     (hd : 0 < d) (pos : ∀ i, 0 < f i) (dense : DenseIn f R K)
-    (seeds : ∀ L, ∃ (b : ℕ) (S : Finset ℕ), (∀ i ∈ S, i ∉ R) ∧ Folkman.Segment f S b d L) :
+    (seeds : ∀ L, ∃ (b : ℕ) (S : Finset ℕ), (∀ i ∈ S, i ∉ R) ∧ Segment f S b d L) :
     Progression f := by
   by_contra no
   obtain ⟨N, hN⟩ := dense
@@ -87,7 +87,7 @@ theorem fixed_step (f : ℕ → ℕ) (R : Set ℕ) (K d : ℕ) (hK : 0 < K)
   -- V consists of the initial exclusions F and all blocks used so far.
   have grow (m : ℕ) : ∃ (V : Finset ℕ) (L : ℕ),
       F ⊆ V ∧ N ≤ L ∧ m ≤ L ∧ K * (V.card + 2 * d) ≤ L ∧
-      Folkman.Segment f (S ∪ V) b d L := by
+      Segment f (S ∪ V) b d L := by
     induction m with
     | zero =>
       refine ⟨F, L₀, Subset.refl _, Nat.le_add_right _ _, Nat.zero_le _,

@@ -78,4 +78,3 @@ theorem near_block (f : ℕ → ℕ) (T : Finset ℕ) (C d L : ℕ)
     (sum_range_add_sum_Ico (fun i => f (e i)) hab.le) bin
 
 end SmallDensity
-

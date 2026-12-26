@@ -1,94 +1,9 @@
 import Pair
+import OrderCut
+import Boost
 
-/-!
-# Progressions from an arbitrary finite linear density
-
-We use Folkman.finite_block from lluiseriksson/Folkman343.
-Indices label occurrences throughout.
--/
 namespace SmallDensity
 open Finset
-
-private def below (g : ℕ → ℕ) (D : Finset ℕ) (t : ℕ) :=
-  D.filter fun i => g i < t
-
-private theorem denseFinite (g : ℕ → ℕ) (D : Finset ℕ) (T : ℕ)
-    (ht : 0 < T) (hg : ∀ i ∈ D, 0 < g i ∧ g i ≤ T)
-    (size : 1024 * T ≤ D.card) :
-    ∃ b d : ℕ, 0 < d ∧ d ≤ 2 * T ∧ Folkman.Segment g D b d T := by
-  classical
-  let bad := fun t : ℕ => (below g D t).card < 256 * t
-  have first : bad 1 := by
-    have e : below g D 1 = ∅ := by
-      apply eq_empty_of_forall_notMem
-      intro i hi
-      obtain ⟨hi, hv⟩ := mem_filter.mp hi
-      exact (Nat.not_lt_of_le (hg i hi).1) hv
-    simp [bad, e]
-  let n := Nat.findGreatest bad T
-  have hn : 0 < n := Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_findGreatest ht first)
-  have nT : n ≤ T := Nat.findGreatest_le _
-  have low : (below g D n).card < 256 * n := Nat.findGreatest_spec ht first
-  have supply (L : ℕ) (hL : n < L) (hT : L ≤ 2 * T) :
-      256 * L ≤ (below g D L).card := by
-    by_cases cmp : L ≤ T
-    · exact Nat.le_of_not_gt (Nat.findGreatest_is_greatest (P := bad) hL cmp)
-    have eq : below g D L = D := filter_true_of_mem (fun i hi => (hg i hi).2.trans_lt (by omega))
-    rw [eq]
-    omega
-  let window := fun L : ℕ => below g D L \ below g D n
-  have win (L : ℕ) (hL : n < L) (hT : L ≤ 2 * T) :
-      256 * L ≤ (window L).card + 256 * n :=
-    (supply L hL hT).trans (card_le_card_sdiff_add_card.trans (Nat.add_le_add_left low.le _))
-  have val (L : ℕ) (i : ℕ) (hi : i ∈ window L) :
-      i ∈ D ∧ n ≤ g i ∧ g i < L := by
-    obtain ⟨h, e⟩ := mem_sdiff.mp hi
-    obtain ⟨a, b⟩ := mem_filter.mp h
-    exact ⟨a, Nat.le_of_not_gt (fun hlt => e (mem_filter.mpr ⟨a, hlt⟩)), b⟩
-  obtain ⟨I, hi, hi'⟩ := exists_subset_card_eq
-    (show 256 * n ≤ (window (2 * n)).card by have := win (2*n) (by omega) (by omega); omega)
-  obtain ⟨b, d, hd, ds, seg⟩ := Folkman.finite_block (f := g) hn
-    (fun i h => (val _ i (hi h)).2) hi'.ge
-  have grow (j : ℕ) (hj : j ≤ T) :
-      ∃ (V : Finset ℕ) (L : ℕ), V ⊆ D ∧ 8 * n ≤ L ∧ j ≤ L ∧
-        V.card ≤ 32 * L ∧ Folkman.Segment g V b d L := by
-    induction j with
-    | zero =>
-      exact ⟨I, 8*n, fun i h => (val _ i (hi h)).1, le_rfl, Nat.zero_le _, by omega, seg⟩
-    | succ j ih =>
-      obtain ⟨V, L, vd, big, h, count, run⟩ := ih (by omega)
-      by_cases stop : j + 1 ≤ L
-      · exact ⟨V, L, vd, big, stop, count, run⟩
-      let fresh := window L \ V
-      have supply' : 2 * d - 1 ≤ fresh.card := by
-        have := win L (by omega) (by omega)
-        have card : (window L).card ≤ fresh.card + V.card := card_le_card_sdiff_add_card
-        omega
-      obtain ⟨U, sub, card, hz⟩ := ZMod.erdos_ginzburg_ziv (fun i => (g i : ZMod d)) supply'
-      rw [← Nat.cast_sum, ZMod.natCast_eq_zero_iff] at hz
-      obtain ⟨q, eq⟩ := hz
-      have bounds (i) (hi : i ∈ U) := val L i (mem_sdiff.mp (sub hi)).1
-      have a := card_nsmul_le_sum U g n (fun i hi => (bounds i hi).2.1)
-      have z := sum_le_card_nsmul U g L (fun i hi => (bounds i hi).2.2.le)
-      rw [card, smul_eq_mul, eq] at a z
-      have qn := Nat.le_of_mul_le_mul_left a hd
-      have ql := Nat.le_of_mul_le_mul_left z hd
-      have dis : Disjoint V U := disjoint_left.mpr (fun _ h1 h2 => (mem_sdiff.mp (sub h2)).2 h1)
-      refine ⟨V ∪ U, L + q, union_subset vd (fun i hi => (bounds i hi).1), by omega,
-        by omega, by rw [card_union_of_disjoint dis, card]; omega, ?_⟩
-      intro k hk
-      by_cases inRange : k ≤ L
-      · obtain ⟨W, hW, sum⟩ := run k inRange
-        exact ⟨W, hW.trans subset_union_left, sum⟩
-      obtain ⟨W, hW, sum⟩ := run (k - q) (by omega)
-      refine ⟨W ∪ U, union_subset_union hW (Subset.refl _), ?_⟩
-      rw [sum_union (dis.mono_left hW), sum, eq, mul_comm d q, add_assoc, ← add_mul,
-        Nat.sub_add_cancel (by omega)]
-  obtain ⟨V, L, vd, _, tl, _, run⟩ := grow T le_rfl
-  refine ⟨b, d, hd, by omega, ?_⟩
-  intro k hk
-  obtain ⟨W, hW, sum⟩ := run k (hk.trans tl)
-  exact ⟨W, hW.trans vd, sum⟩
 
 private theorem heavyValue (f : ℕ → ℕ) (S R : Finset ℕ) (T q : ℕ)
     (ht : 0 < T) (small : ∀ i ∈ R, f i < q * T)
@@ -116,20 +31,89 @@ private theorem heavyValue (f : ℕ → ℕ) (S R : Finset ℕ) (T q : ℕ)
   exact bound.trans (by rw [Nat.mul_comm]; exact Nat.mul_le_mul few hf)
 
 private theorem sameValue (f : ℕ → ℕ) (S : Finset ℕ) (x : ℕ) :
-    Folkman.Segment f S 0 x (S.filter fun i => f i = x).card := by
+    Segment f S 0 x (S.filter fun i => f i = x).card := by
   intro k hk
   obtain ⟨V, hV, size⟩ := exists_subset_card_eq hk
   refine ⟨V, hV.trans (filter_subset _ _), ?_⟩
   have same : ∀ i ∈ V, f i = x := fun i hi => (mem_filter.mp (hV hi)).2
   rw [sum_congr (rfl : V = V) same, sum_const, size, smul_eq_mul, Nat.zero_add]
 
+/-- A family of 32N labelled terms in [1,N] has a subset-sum segment with
+length parameter N. The extra bound E keeps the step below the largest
+term of the recursive instance, which is needed for the reserve. -/
+theorem denseFinite (f : ℕ → ℕ) (S : Finset ℕ) (N E : ℕ) (pos : 0 < N)
+    (bound : ∀ i ∈ S, 0 < f i ∧ f i ≤ N)
+    (cap : ∀ i ∈ S, f i ≤ E) (size : 32 * N ≤ S.card) :
+    ∃ b d : ℕ, 0 < d ∧ d ≤ E ∧ d ≤ N ∧ Segment f S b d N := by
+  induction N using Nat.strong_induction_on generalizing f S E with
+  | h N ih =>
+    by_cases repeatN : ∃ i ∈ S, N ≤ (S.filter fun j => f j = f i).card
+    · obtain ⟨i, hi, many⟩ := repeatN
+      refine ⟨0, f i, (bound i hi).1, cap i hi, (bound i hi).2, ?_⟩
+      exact fun k hk => sameValue f S (f i) k (hk.trans many)
+    push Not at repeatN
+    have nonempty : 0 < S.card := by omega
+    have large : 4 ≤ N := by
+      by_contra! short
+      obtain ⟨x, ⟨i, hi, rfl⟩, mass⟩ := heavyValue f S S 1 4 (by decide)
+        (fun i hi => (bound i hi).2.trans_lt short)
+        (fun _ _ _ _ h => by simpa only [Nat.div_one] using h) (Subset.refl _) nonempty
+      have := repeatN i hi
+      omega
+    obtain ⟨i₀, h₀⟩ := card_pos.mp nonempty
+    have hE := (bound i₀ h₀).1.trans_le (cap i₀ h₀)
+    let T := N / 4
+    let U := min T E
+    have ht : 0 < T := by unfold T; omega
+    have lt : T < N := by unfold T; omega
+    have hu : 0 < U := lt_min ht hE
+    have hUT : U ≤ T := min_le_left _ _
+    have hUE : U ≤ E := min_le_right _ _
+    have bins (i : ℕ) (hi : i ∈ S) : f i < 8 * U := by
+      have := (bound i hi).2
+      have := cap i hi
+      unfold U T
+      omega
+    -- Pair within at most eight bins. Each unpaired bin has only one value.
+    obtain ⟨R, m, g, a, sub, count, single, hg, lift⟩ := make_pairs f S U hu
+    have few : R.card < 8 * N := by
+      by_cases hr : 0 < R.card
+      · obtain ⟨x, ⟨i, hi, rfl⟩, mass⟩ := heavyValue f S R U 8 hu
+          (fun i hi => bins i (sub hi)) single sub hr
+        have := repeatN i hi
+        omega
+      omega
+    have supply : 32 * T + (N + 2 * T) ≤ (range m).card := by
+      rw [card_range]
+      unfold T
+      omega
+    -- Recurse on the 32T smallest differences. The others all dominate the step.
+    obtain ⟨A, subA, sizeA, cut⟩ := order_cut g (range m) (32 * T) (by omega)
+    obtain ⟨r, hr, maxA⟩ := A.exists_max_image g (card_pos.mp (by omega))
+    have band (j : ℕ) (hj : j ∈ range m) : 0 < g j ∧ g j ≤ T :=
+      ⟨(hg j hj).1, (hg j hj).2.trans hUT⟩
+    obtain ⟨b, d, hd, step, dt, seg⟩ :=
+      ih T lt g A (g r) ht (fun j hj => band j (subA hj)) maxA sizeA.ge
+    have reserve : N + 2 * d ≤ (range m \ A).card := by
+      rw [card_sdiff_of_subset subA]
+      omega
+    have fit (j : ℕ) (hj : j ∈ range m \ A) : d ≤ g j ∧ g j ≤ T :=
+      ⟨step.trans (cut r hr j hj), (band j (mem_sdiff.mp hj).1).2⟩
+    have full := boost hd lt.le fit Finset.disjoint_sdiff reserve seg
+    rw [union_sdiff_of_subset subA] at full
+    -- Switching a pair to its larger endpoint realizes the corresponding difference.
+    refine ⟨a + b, d, hd, step.trans ((hg r (subA hr)).2.trans hUE), dt.trans lt.le, ?_⟩
+    intro k hk
+    obtain ⟨W, subW, sum⟩ := full k hk
+    obtain ⟨V, subV, eq⟩ := lift W subW
+    exact ⟨V, subV, by rw [eq, sum, add_assoc]⟩
 
 /-- Arbitrary positive linear density gives a progression of comparable length. -/
 theorem make_seed (K : ℕ) (hK : 0 < K) :
     ∃ B : ℕ, 0 < B ∧ ∀ (f : ℕ → ℕ) (S : Finset ℕ) (N : ℕ),
       0 < N → N ≤ K * S.card → (∀ i ∈ S, 0 < f i ∧ f i ≤ N) →
-      ∃ b d L : ℕ, 0 < d ∧ d ≤ N ∧ N ≤ B * L ∧ Folkman.Segment f S b d L := by
-  let Q := 4096 * K
+      ∃ b d L : ℕ, 0 < d ∧ d ≤ N ∧ N ≤ B * L ∧ Segment f S b d L := by
+  let Q := 128 * K
   let q := 2 * Q
   have hQ : 2 ≤ Q := by unfold Q; omega
   have hq : 0 < q := by unfold q; omega
@@ -166,15 +150,15 @@ theorem make_seed (K : ℕ) (hK : 0 < K) :
     unfold B
     rw [mul_assoc, mul_assoc]
     exact many.trans (Nat.mul_le_mul_left _ (heavy.trans (Nat.mul_le_mul_left 2 mass)))
-  have supply : 1024 * T ≤ (range m).card := by
-    have cmp : K * (4096 * T) ≤ K * S.card := by
-      rw [← Nat.mul_assoc, Nat.mul_comm K 4096]
+  have supply : 32 * T ≤ (range m).card := by
+    have cmp : K * (128 * T) ≤ K * S.card := by
+      rw [← Nat.mul_assoc, Nat.mul_comm K 128]
       exact lo.trans many
     have := Nat.le_of_mul_le_mul_left cmp hK
     rw [card_range]
     omega
-  obtain ⟨b, d, hd, ds, seg⟩ := denseFinite g (range m) T ht hg supply
-  refine ⟨a + b, d, T, hd, ds.trans ((Nat.mul_le_mul_right T hQ).trans lo),
+  obtain ⟨b, d, hd, _, ds, seg⟩ := denseFinite g (range m) T T ht hg (fun i hi => (hg i hi).2) supply
+  refine ⟨a + b, d, T, hd, ds.trans ((Nat.le_mul_of_pos_left T (by omega : 0 < Q)).trans lo),
     up.le.trans (Nat.mul_le_mul_right T big), ?_⟩
   intro k hk
   obtain ⟨U, s, eq⟩ := seg k hk

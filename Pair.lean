@@ -70,4 +70,3 @@ theorem make_pairs (f : ℕ → ℕ) (S : Finset ℕ) (T : ℕ) (ht : 0 < T) :
         omega
 
 end SmallDensity
-

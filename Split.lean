@@ -16,16 +16,16 @@ open Finset
 
 /-- At stage n, at least n+1 eligible occurrences are available, regardless of
 the order of the sequence and of the multiplicities of individual values. -/
-private lemma choose_occurrences (f : ℕ → ℕ) (K : ℕ) (hK : 0 < K)
+lemma choose_occurrences {ι : Type*} (f : ι → ℕ) (K : ℕ) (hK : 0 < K)
     (dense : DenseIn f Set.univ K) :
-    ∃ (n₀ : ℕ) (a : ℕ → ℕ), Function.Injective a ∧
+    ∃ (n₀ : ℕ) (a : ℕ → ι), Function.Injective a ∧
       ∀ n, f (a n) ≤ n₀ + K * (n + 1) := by
   classical
   obtain ⟨n₀, hdense⟩ := dense
-  have pick (n : ℕ) (u : ∀ j : ℕ, j < n → ℕ) :
+  have pick (n : ℕ) (u : ∀ j : ℕ, j < n → ι) :
       ∃ i, f i ≤ n₀ + K * (n + 1) ∧ ∀ j (hj : j < n), u j hj ≠ i := by
     obtain ⟨S, _, hS, hb⟩ := hdense (n₀ + K * (n + 1)) (by omega)
-    let g : Fin n → ℕ := fun j => u j.val j.isLt
+    let g : Fin n → ι := fun j => u j.val j.isLt
     have size : n + 1 ≤ S.card := Nat.le_of_mul_le_mul_left (by omega) hK
     have used : (univ.image g).card ≤ n := by
       simpa only [card_univ, Fintype.card_fin] using
@@ -34,7 +34,7 @@ private lemma choose_occurrences (f : ℕ → ℕ) (K : ℕ) (hK : 0 < K)
       (lt_of_le_of_lt used size)
     exact ⟨i, hb i hi, fun j hj eq => fresh (mem_image.mpr ⟨⟨j, hj⟩, mem_univ _, eq⟩)⟩
   choose next hnext using pick
-  let a := Nat.strongRec (motive := fun _ => ℕ) next
+  let a := Nat.strongRec (motive := fun _ => ι) next
   have step (n : ℕ) : f (a n) ≤ n₀ + K * (n + 1) ∧ ∀ j < n, a j ≠ a n := by
     have eq : a n = next n (fun j _ => a j) := Nat.strongRec_eq next n
     rw [eq]
@@ -112,7 +112,7 @@ private lemma difference_seeds {f : ℕ → ℕ} {A : Set ℕ} {d : ℕ}
     (pairs : ∀ T : Finset ℕ, ∃ U V : Finset ℕ,
       (∀ i ∈ U, i ∈ A \ (T : Set ℕ)) ∧ (∀ i ∈ V, i ∈ A \ (T : Set ℕ)) ∧
       (∑ i ∈ U, f i) = (∑ i ∈ V, f i) + d) (L : ℕ) :
-    ∃ (b : ℕ) (S : Finset ℕ), (∀ i ∈ S, i ∈ A) ∧ Folkman.Segment f S b d L := by
+    ∃ (b : ℕ) (S : Finset ℕ), (∀ i ∈ S, i ∈ A) ∧ Segment f S b d L := by
   induction L with
   | zero =>
     refine ⟨0, ∅, by simp, ?_⟩

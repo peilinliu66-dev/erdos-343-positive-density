@@ -12,23 +12,10 @@ open Finset
 
 variable {f : ℕ → ℕ} {A : Set ℕ} {b d L C N K B : ℕ}
 
-/-- With no infinite progression there are arbitrarily large scales at which
-the number of occurrences up to the scale is bounded above linearly. -/
-theorem sparse_scale (pos : ∀ i, 0 < f i) (no : ¬ Progression f) (M : ℕ) :
-    ∃ N ≥ M, ∀ V : Finset ℕ, (∀ i ∈ V, f i ≤ N) → V.card < 512 * N := by
-  by_contra! high
-  apply no
-  have h : ∃ n, ∀ t ≥ n, ∃ U : Finset ℕ, 512 * t ≤ U.card ∧ ∀ i ∈ U, f i ≤ t := by
-    refine ⟨M, fun t ht => ?_⟩
-    obtain ⟨U, small, size⟩ := high t ht
-    exact ⟨U, size, small⟩
-  obtain ⟨a, e, _, he, sums⟩ := Folkman.linear_threshold f pos h
-  exact ⟨a, e, he, sums⟩
-
 /-- A nontrivial segment in a separated family has large step. -/
 theorem large_step {V : Finset ℕ}
     (sep : Separated f A (2 * C)) (inside : ∀ i ∈ V, i ∈ A)
-    (seg : Folkman.Segment f V b d L) (hd : 0 < d) (hL : 0 < L) :
+    (seg : Segment f V b d L) (hd : 0 < d) (hL : 0 < L) :
     2 * C < d := by
   obtain ⟨U, hu, h₀⟩ := seg 0 (Nat.zero_le _)
   obtain ⟨W, hw, h₁⟩ := seg 1 hL
@@ -43,7 +30,7 @@ theorem large_step {V : Finset ℕ}
 of b + qd in the old segment. -/
 theorem lock_block {V U : Finset ℕ} {q : ℕ}
     (sep : Separated f A (2 * C)) (inside : ∀ i ∈ V, i ∈ A)
-    (seg : Folkman.Segment f V b d L)
+    (seg : Segment f V b d L)
     (free : Disjoint V U) (fresh : ∀ i ∈ U, i ∈ A)
     (hq : q ≤ L) (upper : (∑ i ∈ U, f i) ≤ q * d + 2 * C)
     (lower : q * d ≤ (∑ i ∈ U, f i) + 2 * C) :
@@ -68,29 +55,4 @@ theorem pay_block {U : Finset ℕ} {q : ℕ} (hd : 0 < d)
   exact Nat.le_of_mul_le_mul_right h hd
 
 
-/-- After excluding all low values and all previously used indices,
-enough distinct indices remain for the prefix argument. -/
-theorem supply {V : Finset ℕ} (hK : 0 < K)
-    (sparse : ∀ S : Finset ℕ, (∀ i ∈ S, f i ≤ N) → S.card < 512 * N)
-    (abundant : ∃ S : Finset ℕ, (∀ i ∈ S, i ∈ A) ∧
-      K * (1025 * B + 1) * L ≤ K * S.card ∧
-      ∀ i ∈ S, f i ≤ K * (1025 * B + 1) * L)
-    (scale : N ≤ B * L) (count : V.card ≤ 512 * N + L) :
-    ∃ T : Finset ℕ, Disjoint V T ∧ N ≤ T.card ∧
-      ∀ i ∈ T, i ∈ A ∧ N < f i ∧ f i ≤ K * (1025 * B + 1) * L := by
-  obtain ⟨S, hS, card, small⟩ := abundant
-  rw [Nat.mul_assoc K] at card
-  have enough := Nat.le_of_mul_le_mul_left card hK
-  rw [Nat.add_mul, Nat.mul_assoc, one_mul] at enough
-  let P := S.filter (fun i => f i ≤ N)
-  have low := sparse P (fun _ hi => (mem_filter.mp hi).2)
-  refine ⟨(S \ P) \ V, disjoint_sdiff, ?_, ?_⟩
-  · have drop₁ := le_card_sdiff P S
-    have drop₂ := le_card_sdiff V (S \ P)
-    omega
-  · intro i hi
-    obtain ⟨hs, hn⟩ := mem_sdiff.mp (mem_sdiff.mp hi).1
-    exact ⟨hS _ hs, lt_of_not_ge (fun le => hn (mem_filter.mpr ⟨hs, le⟩)), small _ hs⟩
-
 end SmallDensity
-

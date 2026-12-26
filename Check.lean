@@ -1,4 +1,4 @@
-import Erdos343
+import Corollaries
 
 /-!
 These tests expand both predicates into finite sets of occurrence indices.
@@ -26,3 +26,7 @@ example (A : ℕ → ℕ) (pos : ∀ i, 0 < A i)
 #print axioms Erdos343.folkman_linear
 #print axioms Erdos343.erdos_343
 #print axioms Erdos343.erdos_343_eventually
+
+#print axioms Erdos343.finite_block
+#print axioms Erdos343.indexed_density
+#print axioms Erdos343.linear_threshold
